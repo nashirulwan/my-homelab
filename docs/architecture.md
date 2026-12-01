@@ -35,7 +35,7 @@ This hardware is sufficient for the present workloads. Additional compute is not
 
 ## Compute model
 
-The node runs 11 unprivileged Debian 12 LXC containers and no virtual machines.
+The node runs 17 running unprivileged Debian 12 LXC containers (21 registered) and no virtual machines. A handful of the registered guests are stopped or staged lab work on a separate host bridge with its own address range, kept apart from the home network on purpose: it gives security practice and service experiments a place to break things without touching production names or data.
 
 Nine containers currently have Docker installed. Docker is used for multi-component application stacks and straightforward lifecycle management. Native systemd services are retained where they fit the application better, including selected platform and automation workloads.
 

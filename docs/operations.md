@@ -28,13 +28,13 @@ A later job created container snapshots, separate archives for bind-mounted data
 
 The external enclosure later failed after a power event. Its backup path stopped being a trustworthy target.
 
-### Current interim stage
+### Current interim stage (verified December 2026)
 
-Scheduled backup jobs are active. They create selected workload snapshots, separate data archives, and notifications. During the read-only verification on 2026-08-17, recent backup artifacts were present.
+Scheduled backup jobs are active. A weekly job snapshots two high-value workloads, archives bind-mounted data separately, copies host configuration, retains two rotation sets, and sends failure notifications through two independent paths. During the read-only verification on 2026-12-01, job logs from late November showed a clean run with all steps returning success and roughly 24 GB of current artifacts.
 
-However, every detected artifact was still on the same physical filesystem as the running system. The current process is useful for recovering from a broken container or configuration mistake, but it does not protect against loss of the internal NVMe.
+Two limits still define this stage. Coverage is deliberately narrow: only the highest-value guests are in the weekly rotation, so most workloads would be rebuilt rather than restored. And every artifact still lands on the production disk itself, which makes this tier strong against bad configuration and broken containers but useless against loss of the internal NVMe. The external target described above awaits replacement hardware (the failed enclosure's successor), after which a full-coverage schedule and a restore test become possible.
 
-Large datasets and high-value personal data also need explicit scope decisions because bind mounts are not covered merely by snapshotting a container.
+Bind-mounted data still needs explicit inclusion; container snapshots alone are insufficient.
 
 ### What the current backup can and cannot claim
 
@@ -46,6 +46,18 @@ Large datasets and high-value personal data also need explicit scope decisions b
 | Bind-mounted data | Must be included explicitly; container snapshots alone are insufficient |
 
 The next acceptable milestone is not “a backup job ran.” It is a copy in a separate failure domain followed by a successful restore test.
+
+## Periodic review (December 2026)
+
+A read-only review of the whole node was completed in early December 2026: host configuration, every guest, and the published surface. It confirmed the strengths this document describes (uniform unprivileged workloads, working monitoring, a functioning interim backup tier) and surfaced a short list of consistency gaps now tracked as queued work rather than emergency fixes:
+
+- the hypervisor-level firewall is disabled, leaving per-guest firewall flags inert;
+- guest SSH policies vary, and the management plane has no second factor yet;
+- published hostnames lack strict-transport-security headers, and a few names outlive their backends;
+- automated security patching is inconsistent across less-visible guests;
+- root filesystem and thin-pool headroom deserve attention as data grows.
+
+None of these produced an incident. They are documented because "quiet" and "correct" are different claims.
 
 ## Updates and maintenance
 

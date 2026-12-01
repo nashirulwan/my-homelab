@@ -4,19 +4,19 @@ The roadmap prioritises failure recovery over adding more services or making the
 
 ## Current baseline
 
-As of 2026-08-17:
+As of 2026-12-01:
 
 - one Proxmox mini PC runs all workloads;
-- all active compute workloads are unprivileged Debian LXC containers;
-- access is private through the home network and Tailscale;
+- all active compute workloads are unprivileged Debian LXC containers, with additional staged lab work isolated on a separate bridge;
+- access is private through the home network and Tailscale, with a deliberately small published surface behind a CDN;
 - metrics and application checks are established;
-- scheduled local recovery artifacts exist;
-- the detected backup artifacts still share the production disk;
+- a weekly interim job produces recovery artifacts for the highest-value workloads, verified by job logs;
+- those artifacts still share the production disk, and the external target awaits replacement hardware;
 - there is no complete offsite copy, UPS, NAS, or external node monitor.
 
 ## Priority 1: separate the backup failure domain
 
-The first storage improvement is a backup target on different physical hardware. It may be a small dedicated backup host, a two-bay NAS, or another maintainable storage system.
+The first storage improvement is a backup target on different physical hardware. It may be a small dedicated backup host, a two-bay NAS, or another maintainable storage system. Progress note, December 2026: the failed external enclosure is being replaced, and once the new hardware arrives this priority resumes with a broader workload rotation and a mandatory restore test.
 
 Acceptance criteria:
 
@@ -60,6 +60,16 @@ At least one check should run outside the Proxmox node. It should distinguish ap
 The reading stack is under review. Any retirement will preserve selected data, verify the copy, stop the workload reversibly, and remove dependencies before deletion.
 
 The platform and personal application groups also need maintained dependency maps so recovery order is clear when DNS, proxying, monitoring, data services, or automation are unavailable.
+
+## Priority 6: hardening consistency (added after the December 2026 review)
+
+Not new priorities so much as promises to make existing settings uniform. Identified during the December 2026 read-only review, none urgent, all worth closing:
+
+- bring the hypervisor firewall up deliberately, with tested rules, or formally retire per-guest firewall flags;
+- converge every guest on key-only SSH and add a second factor to the management plane;
+- send strict-transport-security headers from the public reverse proxy;
+- align automated security patching across all guests;
+- publish fewer hostnames than exist internally, not more.
 
 ## Later, when justified
 

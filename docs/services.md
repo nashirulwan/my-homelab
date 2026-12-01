@@ -7,9 +7,9 @@ The lab runs around 25 user-facing and platform services. This inventory groups 
 | Service | Purpose | Operational note |
 |---|---|---|
 | AdGuard Home | Local DNS resolution and network-wide filtering | Also resolves internal service names |
-| Nginx Proxy Manager | Internal hostname routing and TLS termination | Keeps user-facing URLs independent from direct application endpoints |
-| Tailscale | Remote private access | Avoids public application port exposure |
-| Cloudflare Tunnel | Retained tunnel client | No active application ingress |
+| Nginx Proxy Manager | Internal hostname routing, TLS termination, and selective public publication | Keeps user-facing URLs independent from direct application endpoints |
+| Tailscale | Remote private access | Avoids exposing application ports directly |
+| Cloudflare (DNS/CDN) | DNS-layer proxy for selectively published names | Fronts public hostnames in front of the reverse proxy; the earlier tunnel client is retired; origin wiring is documented privately |
 | Vaultwarden | Password management | Kept private and accessed only through trusted paths |
 | Portainer | Docker administration | Administrative tooling, not a public service |
 
@@ -57,6 +57,8 @@ Forgejo and Woodpecker provide a small self-hosted development loop: source cont
 | LibreTranslate | Local translation service | Active |
 
 The reading stack remains online while its long-term value is reviewed. Retirement, when appropriate, follows an explicit process: inventory the data, copy what matters to a different target, verify the copy, stop the workload reversibly, and only then consider deletion.
+
+During the December 2026 review, a handful of published hostnames were found pointing at retired or paused backends. Republishing decisions follow the same lifecycle rule as retirement: unpause, verify the backend, or unpublish the name. A cleanup pass is queued so the published set mirrors reality.
 
 ## Personal systems
 

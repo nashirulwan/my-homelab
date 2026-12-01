@@ -4,7 +4,7 @@ A practical single-node Proxmox environment that I use for self-hosting, infrast
 
 This is not a production cluster or a catalogue of every application I have tried. It is a small home server that has grown through real use, outages, migrations, and cleanup. The repository documents what is running, why it is designed this way, how I operate it, and where it is still incomplete.
 
-> **Current snapshot: 2026-08-17.** Operational credentials, addressing, internal names, port mappings, recovery commands, and workload-to-guest mappings are kept in a separate private runbook.
+> **Current snapshot: 2026-12-01.** Operational credentials, addressing, internal names, port mappings, recovery commands, and workload-to-guest mappings are kept in a separate private runbook.
 
 ![High-level homelab architecture](assets/architecture.svg)
 
@@ -14,12 +14,12 @@ This is not a production cluster or a catalogue of every application I have trie
 |---|---|
 | Hardware | One HP mini PC, 6-core low-power CPU, 32 GB RAM, 1 TB NVMe |
 | Hypervisor | Proxmox VE 9 |
-| Compute | 11 unprivileged Debian 12 LXC containers, no VMs |
+| Compute | 17 running unprivileged Debian 12 LXC containers (21 registered, including staged lab work on an isolated bridge), no VMs |
 | Applications | Around 25 platform and user-facing services |
-| Access | Private LAN and Tailscale |
-| Public ingress | No application is intentionally routed from the public internet |
+| Access | Private LAN and Tailscale, with selective public publishing |
+| Public ingress | Selective: a handful of authenticated applications published behind a CDN in front of the internal reverse proxy |
 | Observability | Prometheus, Grafana, Uptime Kuma, and node_exporter |
-| Recovery posture | Scheduled local backups exist; separate-host and offsite recovery remain open work |
+| Recovery posture | Weekly selected-workload snapshots and daily configuration backups exist locally; a separate-host target and offsite copies remain open work |
 
 ## What runs here
 
@@ -45,9 +45,9 @@ The current workload fits on one efficient mini PC. A cluster would add quorum, 
 
 All workloads run in unprivileged LXC containers. Most application stacks use Docker inside LXC, while a small number of infrastructure services run directly under systemd. This keeps resource overhead low while preserving useful workload boundaries.
 
-### Private by default
+### Private by default, published on purpose
 
-Services are reached directly on the home network or through internal names. Tailscale provides remote access without opening application ports publicly. A Cloudflare Tunnel client remains installed, but it has no active application routes.
+Services are reached directly on the home network or through internal names, and Tailscale covers remote access without opening application ports. A small set of applications is deliberately published to the internet behind a DNS-level CDN in front of the internal reverse proxy, each fronted by its own authentication. The earlier tunnel client has been retired in favour of this arrangement. Published names and their exact origins are documented privately, and a periodic review keeps the published set from drifting into a forgotten public footprint.
 
 ### Honest reliability claims
 
